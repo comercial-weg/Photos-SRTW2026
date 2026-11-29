@@ -1,16 +1,22 @@
 {
   "_keterangan": "Pengaturan per kota untuk run_pipeline.py --kota <id>. Jakarta tetap memakai tools/event.json. Kosongkan nilai yang belum diketahui. Default: originals/<id>, output/<id>, site/data/<id>, R2 <bucket>/<id>/.",
   "yogyakarta": {
-    "drive_folder": "",
-    "valid_ranges": "",
+    "drive_folder": ".",
+    "valid_ranges": "5K=50000-59999",
     "point_map": {},
-    "default_point": "rute"
+    "default_point": "rute",
+    "drive_remote": "gdrive,root_folder_id=1F3VrWFqwiBkZPa16IFju6RposyHML6Q6",
+    "drive_shared_with_me": false,
+    "removed": "removed_all_yogyakarta.txt"
   },
   "medan": {
-    "drive_folder": "",
-    "valid_ranges": "",
+    "drive_folder": ".",
+    "valid_ranges": "5K=50000-59999",
     "point_map": {},
-    "default_point": "rute"
+    "default_point": "rute",
+    "drive_remote": "gdrive,root_folder_id=12LGmN5d8s45Kj27hpYIYSI-K6JF8xBlq",
+    "drive_shared_with_me": false,
+    "removed": "removed_all_medan.txt"
   },
   "bandung": {
     "drive_folder": "",
