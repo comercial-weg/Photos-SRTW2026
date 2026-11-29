@@ -2,31 +2,40 @@
 
 Website untuk mencari foto lari dengan nomor BIB. Tidak ada server atau database: halaman, index BIB, dan foto semuanya file statis yang dilayani CDN Cloudflare, jadi aman untuk ribuan pengunjung bersamaan.
 
+| | Alamat |
+|---|---|
+| Galeri | https://gallery.sherunstheworld.id (tab kota: Jakarta, Yogyakarta, Medan, Bandung, Semarang, Sungai Penuh) |
+| Foto (Cloudflare R2, bucket `srtw-photos`) | https://foto.sherunstheworld.id |
+| Link per BIB | `/bib/52501` (Jakarta), `/yogyakarta/bib/54326` (kota lain) |
+| Kode | https://github.com/comercial-weg/Photos-SRTW2026 (setiap push ke `main` otomatis deploy ke Cloudflare Workers) |
+
 ```
 Google Drive ──► originals/<titik>/ ──► process_photos.py ──► output/thumb, web, full ──► upload_r2.sh ──► R2
 (foto asli)                              (OCR BIB + resize)   output/photos.csv
                                                                    │
                                                                    ▼
-                                                            build_index.py ──► site/data ──► Cloudflare Pages
+                                                            build_index.py ──► site/data ──► Cloudflare Workers
 ```
 
 ## Isi repo
 
 ```
-site/                   SEMUA yang di-deploy ke Cloudflare Pages
+site/                   SEMUA yang di-deploy ke Cloudflare (Workers static assets)
   index.html, 404.html
   config.js             semua pengaturan
-  _redirects            /bib/54326 diarahkan ke index.html
+  _redirects            /bib/54326 dan /<kota>/... diarahkan ke halaman utama
   _headers              aturan cache
   assets/               style.css, app.js, logo
-  data/                 index pencarian (hasil build_index.py)
-  pilot-photos/         uji coba 50 foto asli CAM AAN (thumb, web 2048 px, full 4000 px)
+  data/                 index pencarian Jakarta (hasil build_index.py); kota lain di data/<kota>/
+wrangler.jsonc          pengaturan deploy Cloudflare Workers (folder site, 404 dari 404.html)
 tools/                  TIDAK di-deploy
   process_photos.py     OCR BIB + 3 ukuran foto + photos.csv
   build_index.py        photos.csv -> site/data
   upload_r2.sh          upload output/ ke R2 dengan rclone
   run_pipeline.py       SATU perintah: download Drive -> OCR -> index -> upload R2
-  event.json            pengaturan run_pipeline (titik per fotografer, rentang BIB, R2)
+  event.json            pengaturan run_pipeline untuk Jakarta (titik per fotografer, rentang BIB, R2)
+  cities.json           pengaturan run_pipeline --kota untuk kota lain
+  removed_photos.txt    foto yang disembunyikan dari galeri Jakarta (removed_photos_<kota>.txt untuk kota lain)
   check_live.py         cek galeri online sebelum link disebar
   load_test.py          uji beban (banyak pencarian bersamaan)
   requirements.txt
@@ -189,13 +198,13 @@ BIB di luar rentang dibuang dan kategori diambil dari rentangnya. Script menceta
 Persiapan sekali di Cloudflare dashboard:
 
 1. **R2** > buat bucket `srtw-photos`.
-2. Bucket > **Settings > Custom Domains** > sambungkan subdomain, misalnya `foto.domainkamu.id`. Domainnya harus dikelola di Cloudflare. Jangan pakai alamat `r2.dev` untuk acara, kecepatannya dibatasi.
+2. Bucket > **Settings > Custom Domains** > sambungkan subdomain (sekarang: `foto.sherunstheworld.id`). Domainnya harus dikelola di Cloudflare. Jangan pakai alamat `r2.dev` untuk acara, kecepatannya dibatasi.
 3. Bucket > **Settings > CORS Policy** (wajib supaya download dan ZIP berfungsi):
 
    ```json
    [
      {
-       "AllowedOrigins": ["https://domainkamu.id"],
+       "AllowedOrigins": ["https://gallery.sherunstheworld.id"],
        "AllowedMethods": ["GET", "HEAD"],
        "AllowedHeaders": ["*"],
        "MaxAgeSeconds": 86400
@@ -203,7 +212,7 @@ Persiapan sekali di Cloudflare dashboard:
    ]
    ```
 
-4. Domain > **Caching > Cache Rules** > hostname sama dengan `foto.domainkamu.id`, **Eligible for cache**, Edge TTL 1 bulan.
+4. Domain > **Caching > Cache Rules** > hostname sama dengan `foto.sherunstheworld.id`, **Eligible for cache**, Edge TTL 1 bulan.
 5. **R2 > Manage API Tokens** > buat token Object Read & Write, lalu `rclone config` > remote baru bernama `r2`, tipe `s3`, provider `Cloudflare`, isi Access Key, Secret, dan endpoint `https://<account_id>.r2.cloudflarestorage.com`.
 
 Upload:
@@ -216,43 +225,44 @@ Sekitar 35 GB (original ±30 GB + web dan thumbnail ±4 GB untuk ±8.000 foto), 
 
 Di Windows tanpa bash, jalankan tiga perintah `rclone copy` yang ada di dalam `tools/upload_r2.sh` satu per satu.
 
-### 5. Deploy website ke Cloudflare Pages
+### 5. Deploy website
 
-1. Di `site/config.js`:
-   - `photoBaseUrl` diganti ke `https://foto.domainkamu.id`
-   - `resultsUrl` diisi link catatan waktu 10K (`{bib}` diganti nomor BIB), atau biarkan kosong
-2. Di `site/index.html`, ganti alamat `https://photos-srtw2026.dodi-wahyono.workers.dev` di `og:url` dan `og:image` dengan domain baru, supaya preview link di WhatsApp (gambar `assets/og.jpg`) tetap muncul.
-3. Hapus `site/pilot-photos/` dan baris `/pilot-photos/*` di `site/_headers`.
-4. Deploy, pilih salah satu:
+Sudah tersambung: setiap push ke `main` otomatis deploy ke Cloudflare Workers `photos-srtw2026`, yang memakai domain `gallery.sherunstheworld.id`. Yang diatur di repo:
+
+1. `site/config.js`: `photoBaseUrl` (`https://foto.sherunstheworld.id`), daftar kota, dan `resultsUrl` (link catatan waktu 10K, `{bib}` diganti nomor BIB; kosongkan kalau belum ada).
+2. `site/index.html`: `og:url` dan `og:image` memakai `https://gallery.sherunstheworld.id`, supaya preview link di WhatsApp (gambar `assets/og.jpg`) muncul.
+3. Setiap mengubah `app.js`, `style.css`, atau `config.js`, naikkan angka `?v=` di `index.html` supaya browser langsung mengambil versi baru.
+
+Kalau perlu menyiapkan ulang dari nol, pilih salah satu:
    - **Cloudflare Workers dari GitHub (yang dipakai sekarang):** Workers & Pages > Create > Import a repository > pilih repo ini. Pengaturan ada di `wrangler.jsonc` (folder `site`, 404 dari `404.html`), deploy command `npx wrangler deploy`. Setiap push ke `main` otomatis deploy.
    - **Cloudflare Pages dari GitHub:** Workers & Pages > Create > Pages > Connect to Git > pilih repo ini. Framework preset: None, build command kosong, **build output directory: `site`**. Setiap push ke `main` otomatis deploy.
    - **Dari terminal:** `npx wrangler pages deploy site --project-name srtw-photos`
-5. Tab **Custom domains** > sambungkan `domainkamu.id`.
+Lalu di tab **Custom domains**, sambungkan `gallery.sherunstheworld.id`.
 
 Pages membatasi 20.000 file per deploy. Index untuk 5.000 peserta sekitar 5.000 file, jadi aman. Foto **jangan** dimasukkan ke Pages; foto tetap di R2.
 
 ### 6. Permintaan hapus foto
 
-Tulis di `removed.txt` (satu per baris):
+Tambahkan ke `tools/removed_photos.txt` (Jakarta) atau `tools/removed_photos_<kota>.txt` (kota lain), satu per baris. File ini ikut di GitHub dan dibaca otomatis oleh `run_pipeline.py`:
 
 ```
-rute-aan00845      # sembunyikan satu foto dari galeri
-bib 54326          # hapus tag BIB ini dari semua foto
+cam-bibin-az8-5105   # sembunyikan satu foto dari galeri
+bib 54326            # hapus tag BIB ini dari semua foto
 ```
 
-Lalu bangun ulang index dan deploy:
+Id foto = nama file unduhan tanpa awalan `SRTW2026-` / `SRTW2026-BIBxxxxx-` dan tanpa `.jpg`. Lalu bangun ulang index dan push:
 
 ```bash
-python3 tools/build_index.py --photos output/photos.csv --removed removed.txt --out site/data
+python3 tools/run_pipeline.py --index-only
 ```
 
-Untuk menghapus file fotonya juga: `rclone delete r2:srtw-photos --include "*/rute-aan00845.jpg"`, lalu purge cache domain foto di Cloudflare.
+Untuk menghapus file fotonya juga: `rclone delete r2:srtw-photos --include "*/cam-bibin-az8-5105.jpg"` (kota lain: `r2:srtw-photos/<kota>`), lalu purge cache domain foto di Cloudflare.
 
 ### 7. Cek sebelum link disebar
 
 ```bash
-python3 tools/check_live.py https://domainkamu.id
-python3 tools/load_test.py https://domainkamu.id --users 300 --minutes 3
+python3 tools/check_live.py https://gallery.sherunstheworld.id
+python3 tools/load_test.py https://gallery.sherunstheworld.id --users 300 --minutes 3
 ```
 
 `check_live.py` memeriksa og:image, photoBaseUrl, link `/bib/`, index, foto di R2, CORS, dan cache CDN, lalu menandai yang belum beres dengan `!!`. `load_test.py` mensimulasikan ratusan pengunjung mencari BIB bersamaan dan melaporkan error serta waktu respons.
@@ -261,7 +271,11 @@ python3 tools/load_test.py https://domainkamu.id --users 300 --minutes 3
 
 | Kunci | Isi |
 |---|---|
-| `photoBaseUrl` | alamat R2, misalnya `https://foto.domainkamu.id` |
+| `photoBaseUrl` | alamat R2: `https://foto.sherunstheworld.id` (kota lain otomatis `/<kota>`) |
+| `cities` | daftar tab kota: urutan, nama, status `live`/`soon`, info acara (`facts`) |
+| `showAllOnHome`, `taggedFirst` | halaman depan menampilkan semua foto; foto ber-BIB tampil lebih dulu |
+| `showPointLabels`, `showTimeFilter` | label titik foto dan filter jam (sekarang dimatikan) |
+| `pageSize`, `pagerWindow` | foto per halaman (20) dan jumlah nomor halaman yang tampil (10) |
 | `resultsUrl` | link catatan waktu resmi, `{bib}` diganti nomor BIB; kosongkan kalau belum ada |
 | `resultsCategories` | kategori yang punya timing resmi (`['10K']`) |
 | `points` | daftar titik foto; `id` harus sama dengan kolom `point` di photos.csv |
@@ -269,7 +283,7 @@ python3 tools/load_test.py https://domainkamu.id --users 300 --minutes 3
 
 ## Checklist sebelum link disebar
 
-- [ ] `photoBaseUrl` mengarah ke domain R2, bukan `/pilot-photos`
+- [ ] `photoBaseUrl` mengarah ke `https://foto.sherunstheworld.id`
 - [ ] CORS R2 berisi domain website yang benar
 - [ ] Cache rule domain foto aktif
 - [ ] Coba 3–5 BIB asli: grid, pratinjau, download satu foto, dan ZIP
