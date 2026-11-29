@@ -1,7 +1,7 @@
 {
   "_keterangan": "Pengaturan per kota untuk run_pipeline.py --kota <id>. Jakarta tetap memakai tools/event.json. Kosongkan nilai yang belum diketahui. Default: originals/<id>, output/<id>, site/data/<id>, R2 <bucket>/<id>/.",
   "yogyakarta": {
-    "drive_folder": ".",
+    "drive_folder": "/",
     "valid_ranges": "5K=50000-59999",
     "point_map": {},
     "default_point": "rute",
@@ -10,7 +10,7 @@
     "removed": "removed_all_yogyakarta.txt"
   },
   "medan": {
-    "drive_folder": ".",
+    "drive_folder": "/",
     "valid_ranges": "5K=50000-59999",
     "point_map": {},
     "default_point": "rute",
