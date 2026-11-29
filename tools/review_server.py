@@ -2,7 +2,8 @@
 """
 Halaman cek manual foto tanpa wajah, dengan tombol simpan langsung.
 
-  python3 tools/review_server.py        lalu buka http://localhost:8800
+  python3 tools/review_server.py                    Jakarta, http://localhost:8800
+  python3 tools/review_server.py --kota medan       Medan,   http://localhost:8801
 
 Tombol "Simpan & tandai semua sudah dicek":
   - foto yang TIDAK dicentang ditambahkan ke keep.txt (tampil lagi di galeri),
@@ -22,10 +23,17 @@ import urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, 'find_noface.py')
 ID_RE = re.compile(r'^[A-Za-z0-9._-]+$')
+CFG = {'args': ['--combined', 'removed_all.txt'], 'report': 'review_noface.html', 'keep': 'keep.txt', 'thumbs': '/output/thumb/'}
+
+
+def city_args(kota):
+    return ['--out', f'output/{kota}', '--removed', f'removed_{kota}.txt', '--keep', f'keep_{kota}.txt',
+            '--reviewed', f'reviewed_{kota}.txt', '--combined', f'removed_all_{kota}.txt',
+            '--report', f'review_noface_{kota}.html', '--list', f'noface_candidates_{kota}.txt']
 
 
 def run_tool(*extra):
-    res = subprocess.run([sys.executable, TOOL, '--combined', 'removed_all.txt', *extra],
+    res = subprocess.run([sys.executable, TOOL, *CFG['args'], *extra],
                          capture_output=True, text=True)
     return res.returncode, (res.stdout + res.stderr).strip()
 
@@ -44,11 +52,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
-        if path in ('/', '/review_noface.html'):
+        if path in ('/', '/' + CFG['report']):
             run_tool('--no-scan')
-            self.path = '/review_noface.html'
+            self.path = '/' + CFG['report']
             return super().do_GET()
-        if path.startswith('/output/thumb/') and path.endswith('.jpg') and '..' not in path:
+        if path.startswith(CFG['thumbs']) and path.endswith('.jpg') and '..' not in path:
             return super().do_GET()
         self.send_error(404)
 
@@ -68,7 +76,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except (ValueError, AttributeError):
             return self.send_json(400, {'error': 'data tidak valid'})
         if keep:
-            with open('keep.txt', 'a', encoding='utf-8') as f:
+            with open(CFG['keep'], 'a', encoding='utf-8') as f:
                 f.write(''.join(i + '\n' for i in keep))
         code, out = run_tool('--mark-reviewed')
         if code != 0:
@@ -80,8 +88,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--port', type=int, default=8800)
+    ap.add_argument('--port', type=int, default=0)
+    ap.add_argument('--kota', default='', help='kota lain, misalnya medan atau yogyakarta')
     args = ap.parse_args()
+    kota = args.kota.strip().lower()
+    if kota and kota != 'jakarta':
+        CFG.update({'args': city_args(kota), 'report': f'review_noface_{kota}.html',
+                    'keep': f'keep_{kota}.txt', 'thumbs': f'/output/{kota}/thumb/'})
+        args.port = args.port or {'yogyakarta': 8801, 'medan': 8802}.get(kota, 8809)
+        if not os.path.exists(os.path.join('output', kota, 'photos.csv')):
+            sys.exit(f'Belum ada foto {kota} yang diolah (output/{kota}/photos.csv tidak ada).')
+    args.port = args.port or 8800
     if not os.path.exists(os.path.join('output', 'photos.csv')):
         sys.exit('Jalankan dari folder repo (yang berisi output/photos.csv).')
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', args.port), Handler)

@@ -22,18 +22,24 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--config', default=os.path.join(HERE, 'event.json'))
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--kota', default='', help='kota lain (output/<kota>, R2 <bucket>/<kota>/full)')
     args = ap.parse_args()
     cfg = json.load(open(args.config, encoding='utf-8'))
-    out = cfg.get('out', 'output')
+    kota = args.kota.strip().lower()
+    if kota and kota != 'jakarta':
+        out = os.path.join('output', kota)
+        remote = f'{cfg["r2_remote"]}:{cfg["r2_bucket"]}/{kota}/full'
+    else:
+        out = cfg.get('out', 'output')
+        remote = f'{cfg["r2_remote"]}:{cfg["r2_bucket"]}/full'
     full_dir = os.path.join(out, 'full')
-    remote = f'{cfg["r2_remote"]}:{cfg["r2_bucket"]}/full'
 
     local = {}
     for name in os.listdir(full_dir) if os.path.isdir(full_dir) else []:
         if name.lower().endswith('.jpg'):
             local[name] = os.path.getsize(os.path.join(full_dir, name))
     if not local:
-        print('output/full kosong, tidak ada yang perlu dihapus.')
+        print(f'{full_dir} kosong, tidak ada yang perlu dihapus.')
         return
 
     try:
@@ -49,7 +55,7 @@ def main():
 
     ok = [n for n, s in local.items() if in_r2.get(n) == s]
     freed = sum(local[n] for n in ok)
-    print(f'output/full: {len(local)} file, {len(ok)} sudah ada di R2 dengan ukuran sama '
+    print(f'{full_dir}: {len(local)} file, {len(ok)} sudah ada di R2 dengan ukuran sama '
           f'({freed / 1024**3:.1f} GiB), {len(local) - len(ok)} belum.')
     if args.dry_run or not ok:
         return
