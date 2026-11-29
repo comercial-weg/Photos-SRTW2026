@@ -1,3 +1,17 @@
 # Link per BIB (/bib/54326) ditampilkan dengan halaman utama; app.js yang membaca nomornya.
 # Tujuannya "/" (bukan /index.html) supaya tidak berputar di Cloudflare Workers.
 /bib/*  /  200
+
+# Halaman per kota (/yogyakarta, /yogyakarta/bib/54326); app.js membaca kotanya dari alamat.
+/jakarta  /  200
+/jakarta/*  /  200
+/yogyakarta  /  200
+/yogyakarta/*  /  200
+/medan  /  200
+/medan/*  /  200
+/bandung  /  200
+/bandung/*  /  200
+/semarang  /  200
+/semarang/*  /  200
+/sungai-penuh  /  200
+/sungai-penuh/*  /  200

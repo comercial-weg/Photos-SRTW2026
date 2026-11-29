@@ -13,6 +13,21 @@ window.SRTW_CONFIG = {
   // Folder index hasil tools/build_index.py
   dataBaseUrl: '/data',
 
+  // Kota. Urutan di sini = urutan tab. status: 'live' (foto bisa dicari) atau 'soon' (foto segera hadir).
+  // Kota pertama (Jakarta) memakai photoBaseUrl dan dataBaseUrl di atas apa adanya.
+  // Kota lain otomatis memakai <photoBaseUrl>/<id> dan <dataBaseUrl>/<id>,
+  // kecuali diisi photoBaseUrl / dataBaseUrl sendiri.
+  // facts: info singkat di atas judul (tanggal, lokasi, kategori).
+  cities: [
+    { id: 'jakarta', name: 'Jakarta', status: 'live',
+      facts: ['Minggu, 22 November 2026', 'Plaza Timur, GBK Jakarta', '5K & 10K'] },
+    { id: 'yogyakarta', name: 'Yogyakarta', status: 'soon', facts: [] },
+    { id: 'medan', name: 'Medan', status: 'soon', facts: [] },
+    { id: 'bandung', name: 'Bandung', status: 'soon', facts: [] },
+    { id: 'semarang', name: 'Semarang', status: 'soon', facts: [] },
+    { id: 'sungai-penuh', name: 'Sungai Penuh', status: 'soon', facts: [] }
+  ],
+
   // Link per BIB: true  -> /bib/54326
   //               false -> /?bib=54326
   //               'auto'-> /?bib= saat dibuka di localhost, /bib/ saat online

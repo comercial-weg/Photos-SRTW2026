@@ -63,6 +63,28 @@ Perintah ini mengambil foto dari Drive, menjalankan OCR + resize, membangun inde
 
 Kalau hanya mengubah rentang BIB atau daftar hapus: `python3 tools/run_pipeline.py --index-only`.
 
+### Kota lain (Yogyakarta, Medan, Bandung, Semarang, Sungai Penuh)
+
+Galeri punya tab per kota. Jakarta tetap memakai `tools/event.json`, `site/data/` dan R2 tanpa prefix (tidak berubah). Kota lain terpisah total:
+
+| | Jakarta | Kota lain, misalnya Yogyakarta |
+|---|---|---|
+| Pengaturan | `tools/event.json` | `tools/cities.json` → `"yogyakarta"` |
+| Folder foto lokal | `originals/`, `output/` | `originals/yogyakarta/`, `output/yogyakarta/` |
+| Index website | `site/data/` | `site/data/yogyakarta/` |
+| Foto di R2 | `srtw-photos/thumb/...` | `srtw-photos/yogyakarta/thumb/...` |
+| Daftar hapus | `tools/removed_photos.txt` | `tools/removed_photos_yogyakarta.txt` |
+| Link | `/`, `/bib/54326` | `/yogyakarta`, `/yogyakarta/bib/54326` |
+
+Langkah untuk satu kota:
+
+1. Isi `drive_folder` (dan kalau ada `valid_ranges`, `point_map`) kota itu di `tools/cities.json`. Selama `drive_folder` kosong, download ditolak, supaya foto Jakarta tidak ikut tertarik.
+2. Jalankan: `python3 tools/run_pipeline.py --kota yogyakarta --download --upload`
+3. Di `site/config.js`, ubah status kota itu dari `'soon'` ke `'live'` dan isi `facts` (tanggal, lokasi, kategori).
+4. Commit dan push `site/data/yogyakarta` dan `site/config.js`.
+
+Urutan dan nama tab diatur di `cities` dalam `site/config.js`.
+
 ### Foto menyusul (misalnya besok ada upload baru)
 
 Jalankan perintah yang sama lagi di **laptop yang sama**. Hanya foto baru yang di-download, di-OCR, dan di-upload; index dibangun ulang dalam beberapa detik. Syaratnya:

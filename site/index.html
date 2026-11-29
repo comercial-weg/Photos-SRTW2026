@@ -20,9 +20,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=20261124-1">
-<script src="/config.js?v=20261124-1"></script>
-<script src="/assets/app.js?v=20261124-1" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=20261129-1">
+<script src="/config.js?v=20261129-1"></script>
+<script src="/assets/app.js?v=20261129-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Langsung ke konten</a>
@@ -42,6 +42,13 @@
   </div>
 </header>
 
+<nav class="city-tabs" id="city-tabs" aria-label="Pilih kota" hidden>
+  <div class="wrap city-tabs-inner">
+    <span class="city-tabs-label">Kota</span>
+    <div class="city-tabs-list" id="city-tabs-list"></div>
+  </div>
+</nav>
+
 <main id="main">
   <section class="hero" id="cari" aria-labelledby="hero-title">
     <svg class="deco deco-1" aria-hidden="true" width="90" height="60" viewBox="0 0 90 60"><path d="M6 10 L40 26 L34 34 L84 52" fill="none" stroke="#BAB448" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -58,6 +65,10 @@
         <h1 id="hero-title">Temukan <span class="h1-rose">momen</span> <span class="h1-olive">larimu.</span></h1>
         <p class="lede">Ketik nomor BIB kamu, semua foto dari start sampai finish langsung muncul. Gratis diunduh dalam resolusi penuh.</p>
 
+        <div class="city-coming" id="city-coming" hidden>
+          <span class="city-coming-badge">Foto segera hadir</span>
+          <p>Foto SRTW 2026 <strong id="city-coming-name"></strong> sedang diunggah. Simpan link ini dan cek lagi nanti, pencarian BIB akan aktif di sini begitu fotonya siap.</p>
+        </div>
         <form class="search" id="search-form" role="search" novalidate>
           <div class="search-field">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>

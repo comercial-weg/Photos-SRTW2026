@@ -1,0 +1,33 @@
+{
+  "_keterangan": "Pengaturan per kota untuk run_pipeline.py --kota <id>. Jakarta tetap memakai tools/event.json. Kosongkan nilai yang belum diketahui. Default: originals/<id>, output/<id>, site/data/<id>, R2 <bucket>/<id>/.",
+  "yogyakarta": {
+    "drive_folder": "",
+    "valid_ranges": "",
+    "point_map": {},
+    "default_point": "rute"
+  },
+  "medan": {
+    "drive_folder": "",
+    "valid_ranges": "",
+    "point_map": {},
+    "default_point": "rute"
+  },
+  "bandung": {
+    "drive_folder": "",
+    "valid_ranges": "",
+    "point_map": {},
+    "default_point": "rute"
+  },
+  "semarang": {
+    "drive_folder": "",
+    "valid_ranges": "",
+    "point_map": {},
+    "default_point": "rute"
+  },
+  "sungai-penuh": {
+    "drive_folder": "",
+    "valid_ranges": "",
+    "point_map": {},
+    "default_point": "rute"
+  }
+}

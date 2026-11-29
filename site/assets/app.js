@@ -3,11 +3,28 @@
 
   var C = window.SRTW_CONFIG || {};
   var POINTS = C.points || [];
-  var PHOTO_BASE = String(C.photoBaseUrl || '/demo-photos').replace(/\/+$/, '');
-  var DATA_BASE = String(C.dataBaseUrl || '/data').replace(/\/+$/, '');
+  var ROOT_PHOTO = String(C.photoBaseUrl || '/demo-photos').replace(/\/+$/, '');
+  var ROOT_DATA = String(C.dataBaseUrl || '/data').replace(/\/+$/, '');
+
+  /* ---------- Kota ---------- */
+  var CITIES = (C.cities && C.cities.length) ? C.cities : [{ id: 'jakarta', name: 'Jakarta', status: 'live' }];
+  var CITY_BY = {};
+  CITIES.forEach(function (c) { CITY_BY[c.id] = c; });
+  var DEFAULT_CITY = CITIES[0].id;
+  function readCityFromUrl() {
+    var m = location.pathname.match(/^\/([a-z0-9-]+)(?:\/|$)/);
+    if (m && CITY_BY[m[1]]) return m[1];
+    var q = new URLSearchParams(location.search).get('kota');
+    return q && CITY_BY[q] ? q : DEFAULT_CITY;
+  }
+  var CITY = CITY_BY[readCityFromUrl()];
+  var IS_DEFAULT_CITY = CITY.id === DEFAULT_CITY;
+  var CITY_LIVE = CITY.status !== 'soon';
+  var PHOTO_BASE = String(CITY.photoBaseUrl || (IS_DEFAULT_CITY ? ROOT_PHOTO : ROOT_PHOTO + '/' + CITY.id)).replace(/\/+$/, '');
+  var DATA_BASE = String(CITY.dataBaseUrl || (IS_DEFAULT_CITY ? ROOT_DATA : ROOT_DATA + '/' + CITY.id)).replace(/\/+$/, '');
   var PAGE_SIZE = C.pageSize || 24;
   var SLOT_MIN = C.slotMinutes || 15;
-  var EVENT = C.eventName || 'She Runs The World 2026';
+  var EVENT = (C.eventName || 'She Runs The World 2026') + (CITIES.length > 1 ? ' ' + CITY.name : '');
   var DEFAULT_HINT = 'Nomor BIB ada di bagian depan jersey kamu.';
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,7 +77,14 @@
     var ta = a.time || '99:99', tb = b.time || '99:99';
     return ta < tb ? -1 : ta > tb ? 1 : (a.id < b.id ? -1 : 1);
   }
-  function bibPath(bib) { return PRETTY ? '/bib/' + bib : '/?bib=' + bib; }
+  function cityHome(id) {
+    if (id === DEFAULT_CITY) return '/';
+    return PRETTY ? '/' + id : '/?kota=' + id;
+  }
+  function bibPath(bib) {
+    if (PRETTY) return (IS_DEFAULT_CITY ? '' : '/' + CITY.id) + '/bib/' + bib;
+    return '/?' + (IS_DEFAULT_CITY ? '' : 'kota=' + CITY.id + '&') + 'bib=' + bib;
+  }
   function fileName(photo, bib) { return 'SRTW2026' + (bib ? '-BIB' + bib : '') + '-' + photo.id + '.jpg'; }
   function plural(n) { return n.toLocaleString('id-ID'); }
 
@@ -700,6 +724,41 @@
     el.browse.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
   }
 
+  /* ---------- Tab kota ---------- */
+
+  function renderCity() {
+    var nav = $('#city-tabs');
+    var list = $('#city-tabs-list');
+    if (nav && list && CITIES.length > 1) {
+      list.replaceChildren.apply(list, CITIES.map(function (c) {
+        var on = c.id === CITY.id;
+        return h('a', {
+          class: 'city-tab' + (on ? ' is-active' : ''),
+          href: cityHome(c.id),
+          'aria-current': on ? 'page' : null
+        }, c.name, c.status === 'soon' ? h('span', { class: 'city-soon', text: 'Segera' }) : null);
+      }));
+      nav.hidden = false;
+      var active = $('.city-tab.is-active', list);
+      if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    var facts = $('.facts');
+    if (facts && (CITY.facts || !IS_DEFAULT_CITY)) {
+      var items = (CITY.facts && CITY.facts.length) ? CITY.facts : ['SRTW 2026 ' + CITY.name, 'Jadwal & lokasi menyusul'];
+      facts.replaceChildren.apply(facts, items.map(function (t) { return h('li', { text: t }); }));
+    }
+    document.title = 'Cari Foto ' + EVENT;
+    if (!CITY_LIVE) {
+      $('#city-coming').hidden = false;
+      $('#city-coming-name').textContent = CITY.name;
+      el.form.hidden = true;
+      el.hint.hidden = true;
+      var lede = $('.lede');
+      if (lede) lede.textContent = 'Foto lari SRTW 2026 ' + CITY.name + ' akan bisa dicari di sini dengan nomor BIB. Gratis diunduh dalam resolusi penuh.';
+      ['hasil', 'titik'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; });
+    }
+  }
+
   /* ---------- Meta ---------- */
 
   function loadMeta() {
@@ -792,8 +851,11 @@
   });
 
   renderPoints();
-  loadMeta();
-  var initial = readBibFromUrl();
-  if (initial) searchBib(initial, { push: false });
-  if (C.showAllOnHome !== false) openPoint('all', { quiet: true });
+  if (CITY_LIVE) loadMeta();
+  renderCity();
+  if (CITY_LIVE) {
+    var initial = readBibFromUrl();
+    if (initial) searchBib(initial, { push: false });
+    if (C.showAllOnHome !== false) openPoint('all', { quiet: true });
+  }
 })();
