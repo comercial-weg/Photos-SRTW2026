@@ -80,3 +80,10 @@ srtw-medan-mg-6337   # permintaan panitia 30/11
 srtw-medan-mg-6338   # permintaan panitia 30/11
 srtw-medan-mg-6339   # permintaan panitia 30/11
 srtw-medan-mg-6340   # permintaan panitia 30/11
+srtw-medan-bgs2862   # permintaan panitia 30/11
+srtw-medan-bgs2863   # permintaan panitia 30/11
+srtw-medan-bgs2864   # permintaan panitia 30/11
+srtw-medan-bgs2865   # permintaan panitia 30/11
+srtw-medan-bgs2866   # permintaan panitia 30/11
+srtw-medan-bgs2867   # permintaan panitia 30/11
+srtw-medan-bgs2868   # permintaan panitia 30/11
