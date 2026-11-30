@@ -20,7 +20,7 @@ window.SRTW_CONFIG = {
   cities: [
     { id: 'jakarta', name: 'Jakarta', status: 'live',
       facts: ['Minggu, 22 November 2026', 'Plaza Timur, GBK Jakarta', '5K & 10K'] },
-    { id: 'yogyakarta', name: 'Yogyakarta', status: 'soon', facts: [] },
+    { id: 'yogyakarta', name: 'Yogyakarta', status: 'live', facts: ['5K'] },
     { id: 'medan', name: 'Medan', status: 'live', facts: ['5K'] },
     { id: 'bandung', name: 'Bandung', status: 'soon', facts: [] },
     { id: 'semarang', name: 'Semarang', status: 'soon', facts: [] },
