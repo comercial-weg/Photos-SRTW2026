@@ -1,0 +1,13 @@
+# Foto Yogyakarta yang disembunyikan dari galeri (dibaca otomatis oleh run_pipeline.py --kota yogyakarta).
+# Satu id foto per baris, atau "bib 54326" untuk menghapus tag BIB dari semua foto Yogyakarta.
+srtw-1-ast-2135   # permintaan panitia 30/11
+srtw-1-ast-2136   # permintaan panitia 30/11
+srtw-1-ast-2137   # permintaan panitia 30/11
+srtw-1-ast-2138   # permintaan panitia 30/11
+srtw-1-ast-2139   # permintaan panitia 30/11
+srtw-1-ast-2140   # permintaan panitia 30/11
+srtw-1-ast-2141   # permintaan panitia 30/11
+srtw-1-ast-2142   # permintaan panitia 30/11
+srtw-1-ast-2143   # permintaan panitia 30/11
+srtw-1-ast-2144   # permintaan panitia 30/11
+srtw-1-ast-2145   # permintaan panitia 30/11
