@@ -22,9 +22,9 @@ window.SRTW_CONFIG = {
       facts: ['Minggu, 22 November 2026', 'Plaza Timur, GBK Jakarta', '5K & 10K'] },
     { id: 'yogyakarta', name: 'Yogyakarta', status: 'live', facts: ['Minggu, 29 November 2026', 'Heylocal Store Yogyakarta, Jl. C. Simanjuntak', '5K'] },
     { id: 'medan', name: 'Medan', status: 'live', facts: ['Minggu, 29 November 2026', 'Heylocal Store Medan, Ruko OCBC No. B56/57', '5K'] },
-    { id: 'bandung', name: 'Bandung', status: 'soon', facts: ['Minggu, 13 Desember 2026', 'Summarecon Mall Bandung'] },
     { id: 'semarang', name: 'Semarang', status: 'soon', facts: ['Minggu, 6 Desember 2026', '23 Semarang Shopping Center'] },
-    { id: 'sungai-penuh', name: 'Sungai Penuh', status: 'soon', facts: ['Minggu, 6 Desember 2026', 'Heylocal Store Sungai Penuh, Jl. Muradi No. 16'] }
+    { id: 'sungai-penuh', name: 'Sungai Penuh', status: 'soon', facts: ['Minggu, 6 Desember 2026', 'Heylocal Store Sungai Penuh, Jl. Muradi No. 16'] },
+    { id: 'bandung', name: 'Bandung', status: 'soon', facts: ['Minggu, 13 Desember 2026', 'Summarecon Mall Bandung'] }
   ],
 
   // Link per BIB: true  -> /bib/54326
