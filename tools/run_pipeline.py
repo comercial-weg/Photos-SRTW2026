@@ -51,9 +51,14 @@ def main():
     cfg.setdefault('r2_prefix', '')
     removed_repo = os.path.join(TOOLS, 'removed_photos.txt')
     kota = args.kota.strip().lower()
-    if kota and kota != 'jakarta':
-        with open(os.path.join(TOOLS, 'cities.json'), encoding='utf-8') as f:
+    cities_path = os.path.join(TOOLS, 'cities.json')
+    cities = {}
+    if os.path.exists(cities_path):
+        with open(cities_path, encoding='utf-8') as f:
             cities = {k: v for k, v in json.load(f).items() if not k.startswith('_')}
+    # Jakarta: folder kota lain ada di originals/<kota>/ -> jangan ikut terbaca sebagai Jakarta
+    other_cities = sorted(cities) if not kota or kota == 'jakarta' else []
+    if kota and kota != 'jakarta':
         if kota not in cities:
             sys.exit(f'Kota "{kota}" tidak ada di tools/cities.json. Pilihan: {", ".join(sorted(cities))}')
         # Default per kota: folder dan prefix R2 terpisah, supaya tidak tercampur dengan Jakarta
@@ -80,6 +85,8 @@ def main():
                '--workers', str(cfg.get('workers', 2))]
         for folder, point in (cfg.get('point_map') or {}).items():
             cmd += ['--point-map', f'{folder}={point}']
+        for c in other_cities:
+            cmd += ['--exclude', c]
         if cfg.get('default_point'):
             cmd += ['--point', cfg['default_point']]
         if args.limit:
@@ -90,6 +97,8 @@ def main():
            '--out', cfg['site_data']]
     if cfg.get('valid_ranges'):
         cmd += ['--valid-ranges', cfg['valid_ranges']]
+    for c in other_cities:
+        cmd += ['--drop-prefix', f'{c}-']
     if cfg.get('participants'):
         cmd += ['--participants', cfg['participants'], '--only-registered']
     # Daftar hapus: file lokal dari event.json + tools/removed_photos.txt (ikut di GitHub)

@@ -65,6 +65,8 @@ def main():
                          'BIB di luar rentang dibuang (salah baca OCR) dan kategori diambil dari rentangnya')
     ap.add_argument('--only-registered', action='store_true',
                     help='buang BIB yang tidak ada di participants.csv (menyaring salah baca OCR)')
+    ap.add_argument('--drop-prefix', action='append', default=[], metavar='PREFIX',
+                    help='buang foto yang id-nya diawali teks ini (mis. "medan-"); boleh diulang')
     ap.add_argument('--removed', nargs='+', help='daftar permintaan hapus (lihat keterangan di atas)')
     ap.add_argument('--category-prefix', default='1=10K,5=5K',
                     help='kategori dari awalan BIB bila tidak ada di participants.csv '
@@ -156,7 +158,7 @@ def main():
             skipped += 1
             continue
         seen.add(pid)
-        if pid in hidden_ids:
+        if pid in hidden_ids or any(pid.startswith(x) for x in args.drop_prefix):
             skipped += 1
             continue
 

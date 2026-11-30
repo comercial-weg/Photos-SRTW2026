@@ -193,6 +193,9 @@ def main():
     ap.add_argument('--workers', type=int, default=2 if (os.cpu_count() or 1) >= 4 else 1,
                     help='jumlah proses sekaligus (default: 2 untuk komputer 4 core ke atas). '
                          'Satu proses OCR sudah memakai banyak core, jadi lebih dari 2 jarang membantu.')
+    ap.add_argument('--exclude', action='append', default=[], metavar='FOLDER',
+                    help='lewati subfolder langsung di bawah --src dengan nama ini (boleh diulang); '
+                         'dipakai supaya folder kota lain di originals/<kota>/ tidak ikut Jakarta')
     ap.add_argument('--only', action='append', default=[], metavar='FOLDER',
                     help='olah hanya foto yang path-nya mengandung teks ini, misalnya "CAM AAN" '
                          '(untuk membagi pekerjaan ke beberapa komputer; boleh diulang)')
@@ -235,8 +238,10 @@ def main():
             uploaded_full = {line.strip() for line in f if line.strip()}
 
     tasks, ids, unknown_point, redo = [], {}, 0, 0
+    excluded = {e.strip().lower() for e in args.exclude if e.strip()}
     for root, dirs, files in os.walk(src):
-        dirs[:] = sorted(d for d in dirs if not d.startswith('.'))
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.')
+                         and not (root == src and d.lower() in excluded))
         for name in sorted(files):
             if name.startswith('.') or not name.lower().endswith(EXTS):
                 continue
