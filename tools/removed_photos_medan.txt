@@ -1,0 +1,12 @@
+# Foto Medan yang disembunyikan dari galeri (dibaca otomatis oleh run_pipeline.py --kota medan).
+# Satu id foto per baris, atau "bib 54326" untuk menghapus tag BIB dari semua foto Medan.
+srtw-medan-mg-6342   # permintaan panitia 30/11
+srtw-medan-mg-6343   # permintaan panitia 30/11
+srtw-medan-mg-6344   # permintaan panitia 30/11
+srtw-medan-mg-6345   # permintaan panitia 30/11
+srtw-medan-mg-6346   # permintaan panitia 30/11
+srtw-medan-mg-6347   # permintaan panitia 30/11
+srtw-medan-mg-6348   # permintaan panitia 30/11
+srtw-medan-mg-6349   # permintaan panitia 30/11
+srtw-medan-mg-6350   # permintaan panitia 30/11
+srtw-medan-mg-6351   # permintaan panitia 30/11
