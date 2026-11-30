@@ -17,14 +17,15 @@ window.SRTW_CONFIG = {
   // Kota lain otomatis memakai <photoBaseUrl>/<id> dan <dataBaseUrl>/<id>,
   // kecuali diisi photoBaseUrl / dataBaseUrl sendiri.
   // facts: info singkat di atas judul (tanggal, lokasi, kategori).
+  // startAt: waktu mulai acara (WIB = +07:00) untuk hitung mundur di kota berstatus 'soon'.
   cities: [
     { id: 'jakarta', name: 'Jakarta', status: 'live',
       facts: ['Minggu, 22 November 2026', 'Plaza Timur, GBK Jakarta', '5K & 10K'] },
     { id: 'yogyakarta', name: 'Yogyakarta', status: 'live', facts: ['Minggu, 29 November 2026', 'Heylocal Store Yogyakarta, Jl. C. Simanjuntak', '5K'] },
     { id: 'medan', name: 'Medan', status: 'live', facts: ['Minggu, 29 November 2026', 'Heylocal Store Medan, Ruko OCBC No. B56/57', '5K'] },
-    { id: 'semarang', name: 'Semarang', status: 'soon', facts: ['Minggu, 6 Desember 2026', '23 Semarang Shopping Center'] },
-    { id: 'sungai-penuh', name: 'Sungai Penuh', status: 'soon', facts: ['Minggu, 6 Desember 2026', 'Heylocal Store Sungai Penuh, Jl. Muradi No. 16'] },
-    { id: 'bandung', name: 'Bandung', status: 'soon', facts: ['Minggu, 13 Desember 2026', 'Summarecon Mall Bandung'] }
+    { id: 'semarang', name: 'Semarang', status: 'soon', startAt: '2026-12-06T06:00:00+07:00', facts: ['Minggu, 6 Desember 2026', '23 Semarang Shopping Center'] },
+    { id: 'sungai-penuh', name: 'Sungai Penuh', status: 'soon', startAt: '2026-12-06T06:00:00+07:00', facts: ['Minggu, 6 Desember 2026', 'Heylocal Store Sungai Penuh, Jl. Muradi No. 16'] },
+    { id: 'bandung', name: 'Bandung', status: 'soon', startAt: '2026-12-13T06:00:00+07:00', facts: ['Minggu, 13 Desember 2026', 'Summarecon Mall Bandung'] }
   ],
 
   // Link per BIB: true  -> /bib/54326

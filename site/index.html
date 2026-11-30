@@ -20,9 +20,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=20261130-2">
-<script src="/config.js?v=20261130-2"></script>
-<script src="/assets/app.js?v=20261130-2" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=20261130-3">
+<script src="/config.js?v=20261130-3"></script>
+<script src="/assets/app.js?v=20261130-3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Langsung ke konten</a>
@@ -67,7 +67,17 @@
 
         <div class="city-coming" id="city-coming" hidden>
           <span class="city-coming-badge">Foto segera hadir</span>
-          <p>Foto SRTW 2026 <strong id="city-coming-name"></strong> sedang diunggah. Simpan link ini dan cek lagi nanti, pencarian BIB akan aktif di sini begitu fotonya siap.</p>
+          <div class="countdown" id="countdown" hidden>
+            <p class="countdown-title" id="countdown-title">Hitung mundur race day</p>
+            <div class="countdown-grid" role="timer" aria-live="off">
+              <div class="cd-cell"><span class="cd-num" id="cd-d">0</span><span class="cd-lbl">Hari</span></div>
+              <div class="cd-cell"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl">Jam</span></div>
+              <div class="cd-cell"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl">Menit</span></div>
+              <div class="cd-cell"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl">Detik</span></div>
+            </div>
+            <p class="countdown-when" id="countdown-when"></p>
+          </div>
+          <p id="city-coming-text">Foto SRTW 2026 <strong id="city-coming-name"></strong> sedang diunggah. Simpan link ini dan cek lagi nanti, pencarian BIB akan aktif di sini begitu fotonya siap.</p>
         </div>
         <form class="search" id="search-form" role="search" novalidate>
           <div class="search-field">

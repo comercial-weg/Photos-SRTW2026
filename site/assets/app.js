@@ -726,6 +726,43 @@
 
   /* ---------- Tab kota ---------- */
 
+  /* ---------- Hitung mundur (kota berstatus 'soon') ---------- */
+
+  function startCountdown() {
+    var start = CITY.startAt ? Date.parse(CITY.startAt) : NaN;
+    var box = $('#countdown');
+    if (!box || isNaN(start)) return;
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    var whenText = new Date(start).toLocaleString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
+    }).replace(' pukul ', ', pukul ') + ' WIB';
+    $('#countdown-when').textContent = 'Race day ' + CITY.name + ': ' + whenText;
+    box.hidden = false;
+    if (Date.now() < start) {
+      $('#city-coming-text').replaceChildren('Foto SRTW 2026 ', h('strong', { text: CITY.name }),
+        ' akan diunggah ke sini setelah race day. Simpan link ini, pencarian BIB akan aktif begitu fotonya siap.');
+    }
+    var timer = null;
+    function tick() {
+      var left = Math.floor((start - Date.now()) / 1000);
+      if (left <= 0) {
+        if (timer) clearInterval(timer);
+        $('.countdown-grid', box).hidden = true;
+        $('#countdown-title').textContent = Date.now() - start < 24 * 3600 * 1000
+          ? 'Race day sedang berlangsung! Foto diunggah setelah acara selesai.'
+          : 'Acara sudah selesai. Foto sedang diunggah, cek lagi nanti ya.';
+        return;
+      }
+      $('#cd-d').textContent = Math.floor(left / 86400);
+      $('#cd-h').textContent = pad(Math.floor(left % 86400 / 3600));
+      $('#cd-m').textContent = pad(Math.floor(left % 3600 / 60));
+      $('#cd-s').textContent = pad(left % 60);
+    }
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
   function renderCity() {
     var nav = $('#city-tabs');
     var list = $('#city-tabs-list');
@@ -751,6 +788,7 @@
     if (!CITY_LIVE) {
       $('#city-coming').hidden = false;
       $('#city-coming-name').textContent = CITY.name;
+      startCountdown();
       el.form.hidden = true;
       el.hint.hidden = true;
       var lede = $('.lede');
