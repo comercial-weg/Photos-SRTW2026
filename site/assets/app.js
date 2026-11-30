@@ -785,6 +785,9 @@
       facts.replaceChildren.apply(facts, items.map(function (t) { return h('li', { text: t }); }));
     }
     document.title = 'Cari Foto ' + EVENT;
+    // Info "foto masih dalam proses upload": hanya untuk kota selain Jakarta (kota pertama)
+    var note = $('#browse-note');
+    if (note) note.hidden = IS_DEFAULT_CITY;
     if (!CITY_LIVE) {
       $('#city-coming').hidden = false;
       $('#city-coming-name').textContent = CITY.name;
