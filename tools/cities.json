@@ -25,10 +25,13 @@
     "default_point": "rute"
   },
   "semarang": {
-    "drive_folder": "",
-    "valid_ranges": "",
+    "drive_folder": "/",
+    "valid_ranges": "5K=50000-59999",
     "point_map": {},
-    "default_point": "rute"
+    "default_point": "rute",
+    "drive_remote": "gdrive,root_folder_id=1zCwrfWJlkSt2s_zbZWnRZwKyegPxzrsT,skip_shortcuts=true",
+    "drive_shared_with_me": false,
+    "removed": "removed_all_semarang.txt"
   },
   "sungai-penuh": {
     "drive_folder": "",
