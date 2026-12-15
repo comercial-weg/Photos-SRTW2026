@@ -78,6 +78,9 @@ def main():
                '--transfers', '8', '--progress', '--exclude', '.DS_Store', '--exclude', '._*']
         if cfg.get('drive_shared_with_me'):
             cmd.append('--drive-shared-with-me')
+        # exclude_folders (cities.json/event.json): subfolder Drive yang tidak diambil, mis. "PILIH FEEDS"
+        for name in cfg.get('exclude_folders') or []:
+            cmd += ['--exclude', f'/{name}/**']
         run(cmd, 'Download foto dari Google Drive')
 
     if not args.index_only:
@@ -87,6 +90,8 @@ def main():
             cmd += ['--point-map', f'{folder}={point}']
         for c in other_cities:
             cmd += ['--exclude', c]
+        for name in cfg.get('exclude_folders') or []:
+            cmd += ['--exclude', name]
         if cfg.get('default_point'):
             cmd += ['--point', cfg['default_point']]
         if args.limit:

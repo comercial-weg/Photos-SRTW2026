@@ -19,10 +19,16 @@
     "removed": "removed_all_medan.txt"
   },
   "bandung": {
-    "drive_folder": "",
-    "valid_ranges": "",
+    "drive_folder": "/",
+    "valid_ranges": "5K=50000-59999",
     "point_map": {},
-    "default_point": "rute"
+    "default_point": "rute",
+    "drive_remote": "gdrive,root_folder_id=1JMtYvE35wkS1mhVrO5_sazTF0zpRdlQo,skip_shortcuts=true",
+    "drive_shared_with_me": false,
+    "removed": "removed_all_bandung.txt",
+    "exclude_folders": [
+      "PILIH FEEDS"
+    ]
   },
   "semarang": {
     "drive_folder": "/",
