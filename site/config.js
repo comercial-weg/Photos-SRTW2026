@@ -25,7 +25,7 @@ window.SRTW_CONFIG = {
     { id: 'medan', name: 'Medan', status: 'live', facts: ['Minggu, 29 November 2026', 'Heylocal Store Medan, Ruko OCBC No. B56/57', '5K'] },
     { id: 'semarang', name: 'Semarang', status: 'live', startAt: '2026-12-06T06:00:00+07:00', facts: ['Minggu, 6 Desember 2026', '23 Semarang Shopping Center'] },
     { id: 'sungai-penuh', name: 'Sungai Penuh', status: 'soon', startAt: '2026-12-06T06:00:00+07:00', facts: ['Minggu, 6 Desember 2026', 'Heylocal Store Sungai Penuh, Jl. Muradi No. 16'] },
-    { id: 'bandung', name: 'Bandung', status: 'soon', startAt: '2026-12-13T06:00:00+07:00', facts: ['Minggu, 13 Desember 2026', 'Summarecon Mall Bandung'] }
+    { id: 'bandung', name: 'Bandung', status: 'live', startAt: '2026-12-13T06:00:00+07:00', facts: ['Minggu, 13 Desember 2026', 'Summarecon Mall Bandung'] }
   ],
 
   // Link per BIB: true  -> /bib/54326
